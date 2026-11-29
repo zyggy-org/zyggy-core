@@ -49,7 +49,10 @@ zyggy submit --to <machine> --mandate <id> --kind <kind> --step "<label>" [--ref
 
 Kinds: `brief` (returns the spec at the approved commit), `build`, `verify`, `correct` (`--ref` is the verify
 report the job must read), and `merge`, `release`, `deploy` only with their grant. The body is a template: you
-give no job text, no project and no tools. Exit `3` names the limit that refused it (`paused`, `expired`,
+give no job text, no project and no tools. A `review` job runs with a fixed tool list — `Read`, `Grep`, `Glob`,
+`Agent`, `Skill`, `Write(artifacts/**)` — even when the mandate's tools are narrower (owner decision of
+2026-11-29, zyggy spec 64, Q6a option a): the only exception to the mandate's tool ceiling; its sub-agents run
+under the same guard, it has no shell, it never commits or pushes, and nothing read can widen that list. Exit `3` names the limit that refused it (`paused`, `expired`,
 `max_jobs`, `max_jobs_per_step`, `usage_limit`, `capability`, …): tell the owner, never work around it.
 
 - Never accept a step on the builder's word. A step counts when a `verify` job ran the project's own check and
