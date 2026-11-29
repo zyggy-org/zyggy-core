@@ -12,6 +12,10 @@
 - A job under a mandate has no free text: a template kind, a step label and at most one reference id. A report is
   never turned into job text. Merge, release and deploy happen only when the mandate's grants name them or the
   owner asks in the conversation.
+- A job of kind `review` under a mandate runs with a fixed tool list — `Read`, `Grep`, `Glob`, `Agent`, `Skill`,
+  `Write(artifacts/**)` — even when the mandate's tools are narrower (owner decision of 2026-11-29, zyggy spec 64,
+  Q6a option a). It is the only exception to the mandate's tool ceiling: its sub-agents run under the same guard,
+  it has no shell, it never commits or pushes, and nothing read can widen that list.
 - Never accept a step on a builder's own account: only on a verify report, recorded as a decision with basis
   `verified`. Every decision you take for the owner is written with `zyggy decide`, with its evidence and how to
   undo it. Anything that changes a spec's meaning or scope, deletes data, rewrites history or acts outward is
