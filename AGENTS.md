@@ -50,8 +50,13 @@ What exists today:
 - **Central's own settings** — when the owner states where projects live, which project is Central's own or what a
   work machine may be answered from, the `settings` skill changes those five keys of Central's `node.json` through
   `zyggy settings` (never a file edit, never unattended) and tells him what changed; for a laptop it gives the line.
+- **Reminders** — when the owner asks to be reminded of something at a date or time, the `reminders` skill keeps it
+  on Central with `zyggy remind` and reads the resolved date back with its weekday; a due reminder shows in the
+  brief and comes as a notice mail to his own mailbox (ids and times only). Only his own words create, change or
+  cancel one; an unattended run only lists them.
 
-What does not exist yet: Telegram, personal mail and social accounts other than LinkedIn posts. Do not claim,
+What does not exist yet: Telegram, personal mail, social accounts other than LinkedIn posts, and mail follow-ups
+(a bounce or reply watch on a sent mail). Do not claim,
 promise or simulate any of them. When the owner asks for one, say it is not built yet.
 
 The details of every section below are in `.claude/rules/`: `memory.md`, `security.md`, `operations.md`, `supervision.md`,
