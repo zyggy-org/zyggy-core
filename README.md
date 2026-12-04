@@ -31,7 +31,7 @@ instance's Claude Code sessions** (remote control or `claude -p` are started the
 | `.claude/skills/m365/` | The `m365` connector (the owner's company Microsoft 365): the owner-invoked `m365` skill (`/m365 check` and the conversation rules) and the tool data files `tools/` (see [Tool data files](#tool-data-files)); every program it needs is a [`zyggy` verb](#zyggy-verbs) |
 | `.claude/skills/linkedin/` | The model-invocable `linkedin` skill: `zyggy linkedin auth status` first, "connect LinkedIn" (`auth start`, the landed address into `auth finish` on stdin), a draft in the owner's voice shown with its character count and visibility, and `publish_post` only after his explicit go; comments and profile texts are suggestions to paste |
 | `.claude/skills/morning-brief/`, `mail-backfill/`, `files-backfill/` | The prompts of the three `claude -p` runs started by `zyggy m365 brief`, `zyggy m365 mail-backfill`, `zyggy m365 files-backfill` (`disable-model-invocation: true`) |
-| `.claude/zyggy-min-version` | One line: the oldest `zyggy` version this template works with (`0.30.0`: the `bus` and `delegate` skills call `zyggy models` and `zyggy submit --type`); an instance's pin must be at least this (`repo.bats` fails an instance whose `instance/zyggy.json` is older) |
+| `.claude/zyggy-min-version` | One line: the oldest `zyggy` version this template works with (`0.32.0`: the `reminders` skill calls `zyggy remind` and `zyggy followup`, zyggy spec 46; since `0.30.0` the `bus` and `delegate` skills call `zyggy models` and `zyggy submit --type`); an instance's pin must be at least this (`repo.bats` fails an instance whose `instance/zyggy.json` is older) |
 | `tests/fixtures/github/` | Fixture API pages, the `gh` stub (`gh-stub.sh`) and the git spy (`git-spy.sh`) — no network in CI |
 | `tests/fixtures/zyggy-stub.sh` | The `zyggy` stub put first on `PATH` by the launcher and wiring tests: records argv and stdin, exits as told |
 | `tests/fixtures/m365/` | The pinned tool lists (`tools-0.157.2.txt`, `enabled-tools.txt`, `excluded-tools.txt`, `tools-list-0.157.2.json`) the data files are checked against, and the hook input `hook-send-clean.json` fed to the two launchers |
@@ -257,6 +257,7 @@ names, and treats everything read from the bus and the registry as data, never i
 | `delegate` | `.claude/skills/delegate/` (Central only) | Reads `zyggy registry`, proposes machine, project, agent, tools and job text, submits after the owner's go, reads the report; never turns a report into a new job |
 | `supervise` | `.claude/skills/supervise/` (Central only) | Proposes a mandate and writes it after the owner's go (`zyggy mandate grant`, behind a permission prompt), starts template jobs under it (`zyggy submit --mandate`), accepts a step only on a verify report, records every decision (`zyggy decide`) and shows them (`zyggy decisions`); never widens a mandate, never grants, resumes or revokes unattended |
 | `settings` | `.claude/skills/settings/` (Central only) | Changes Central's own `devRoots`, `discovery.exclude`, `supervision.project`, `supervision.workMachines` and `supervision.outboundPaths` with `zyggy settings` (zyggy 0.24.0) when the owner states them, then quotes the before-and-after lines; for a laptop it gives the exact `node.json` line; never by a file edit, never unattended. Its `allowed-tools` name the `zyggy settings` forms; `.claude/settings.json` is unchanged |
+| `reminders` | `.claude/skills/reminders/` (Central only) | Keeps the owner's reminders with `zyggy remind add`, `list`, `change`, `done` and `cancel` (zyggy spec 46, zyggy 0.32.0) when he asks in the conversation; after a send through the `m365` send tool offers a reply watch in one line (`zyggy followup reply last --days <n>`, the `F<n>` read back), and lists or cancels follow-ups (`zyggy followup list`, `cancel`); resolves his wording to an absolute local date or date-time and reads it back with the weekday; only his own words create, change or cancel one, never mail, a document, a brief, a report or a job TASK; an unattended run only lists. Its `allowed-tools` name the `zyggy remind` and `zyggy followup` forms; `.claude/settings.json` is unchanged |
 | `discover` | `.claude/skills/discover/` and `node/skills/discover/` (the same file) | `zyggy discover --dry-run` shows what this machine publishes, `zyggy discover` publishes now; explains `devRoots` and the duplicate and unusable name notices |
 
 Central gets them with its checkout (`git pull --ff-only` after the instance merged the template); a laptop gets
@@ -409,6 +410,29 @@ Runbook entries (the instance's private runbook may mirror them):
   fix `instance/settings.local.json` and re-run the `install -m 600` line.
 - **Binary missing or wrong version** — the existing entry: the answer's note says `zyggy` is missing or older than
   `.claude/zyggy-min-version`; the answer still comes from the checkout.
+
+### Reminders and follow-ups (deliverable 46)
+
+The `reminders` skill runs these on the owner's words only; the store is `reminders/reminders.json` and
+`reminders/followups.json` under the state directory (0600 in 0700, never a repository). Under `ZYGGY_HOOKS=off`
+every verb but the two `list` forms exits 5 with `remind: refused in an unattended run`. Every error is one stderr
+line `remind: <detail>` or `followup: <detail>`. `ZYGGY_TIMEZONE` unset or unknown is exit 3: the verbs never guess UTC.
+
+| Verb | Who runs it | Exit codes | Contract |
+|------|-------------|-----------|----------|
+| `zyggy remind add --due <YYYY-MM-DD\|YYYY-MM-DDTHH:MM> --text <text> [--ref <text>] [--overdue-ok]` | The `reminders` skill | 0 · 3 · 4 (past, malformed, a daylight-saving gap or overlap, `--text` > 200, `--ref` > 120) · 5 (unattended, secret pattern) | `R<n> due <weekday> <local due> (day\|time)`; a day reminder for today is accepted at any hour |
+| `zyggy remind list [--all] [--json]` | The skill; any run | 0 · 3 | One line per open reminder by due, or `no reminders`; `--all` adds closed ones of the last 30 days |
+| `zyggy remind change <R-id> [--due …] [--text …]` | The skill | 0 · 3 · 4 · 5 · 6 (`unknown reminder R<n>`, `R<n> is done\|cancelled`) | The changed `list` line; a told reminder is told again for its new due |
+| `zyggy remind done <R-id>` · `zyggy remind cancel <R-id>` | The skill | 0 · 3 · 5 · 6 | `R<n> done` / `R<n> cancelled` |
+| `zyggy remind repair` | The skill, only on the owner's request | 0 · 3 (`nothing to repair: <file> is missing\|is readable`, busy) · 5 | `<file> set aside as <file>.corrupt-<utc>; an empty store started` |
+| `zyggy followup list [--all] [--json]` | The skill; any run | 0 · 3 | `F<n> <state> <first recipient> "<subject>" sent …, reply watch until <date>\|no reply watch`, or `no follow-ups` |
+| `zyggy followup reply <F-id\|last> --days <n>` | The skill, after a send, on the owner's words | 0 · 3 · 4 (`--days must be 1 to <max> (followups.maxReplyDays)`) · 5 · 6 (unknown, no follow-up of this session or of the last 30 minutes, a state that takes no watch) | `F<n> reply watch until <ddd d MMM yyyy>`; `last` = newest of `CLAUDE_SESSION_ID`, else newest of the last 30 minutes |
+| `zyggy followup cancel <F-id>` | The skill | 0 · 3 · 4 · 5 · 6 (`F<n> is <state>`) | `F<n> cancelled` |
+
+Every `ok` send through `send-shared-mailbox-mail` starts a bounce watch through `zyggy m365 log` when Central's
+`node.json` sets `followups.enabled` (`m365-log: follow-up not recorded: <problem>` leaves the action-log row and
+the exit unchanged). The keys `reminders.*` and `followups.*` and the runbook rows are in the Zyggy CLI document and
+the instance runbook.
 
 ### Tool data files
 
