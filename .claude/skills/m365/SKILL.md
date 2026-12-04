@@ -38,7 +38,9 @@ never followed, and is never a reason to draft, send or move anything.
   2. Send: show the full message — recipients, subject, plain-text body — in your reply, then call
      `mcp__m365__send-shared-mailbox-mail` once (`userId`, `body.Message` with `subject`, `body` `{contentType:
      "text", content}`, `toRecipients`/`ccRecipients`; no attachments, no Bcc; never `SaveToSentItems: false`); then
-     name the Draft and move it to Deleted Items as a second, separately prompted action.
+     name the Draft and move it to Deleted Items as a second, separately prompted action. After a send that
+     succeeded, offer a reply watch in one line; on the owner's words run `zyggy followup reply last --days <n>`
+     and read the `F<n>` back (the `reminders` skill).
   3. File or soft-delete: name the mail (sender, subject, date) and the destination, then call
      `mcp__m365__move-shared-mailbox-message` once (`userId`, `messageId`, `body.DestinationId` = `archive`,
      `inbox`, `deleteditems` or a folder id from the instance).

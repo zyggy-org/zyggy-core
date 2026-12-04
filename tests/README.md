@@ -48,6 +48,10 @@ proves the missing-binary path.
 - `repo.bats` runs every `zyggy` command the skills, rules and `README.md` document against the stub, and checks
   that the settings rules equal the tool data files under `.claude/skills/m365/tools/` and that `.mcp.json` names
   `zyggy m365 auth-header`.
+- The `reminders` skill (zyggy spec 46 AC-23) has one `repo.bats` test per rule: its front matter and the
+  `zyggy remind` / `zyggy followup` forms it may run (each known to the stub), the owner's-words and data rule, the
+  date read back with the weekday, no verb but `list` unattended, the reply watch offered after a send (also in the
+  `m365` skill), and every output, refusal line and exit code.
 - The morning-brief skill's contract (spec 35: `mail.json`, the three classes, no brief Draft, no watermark write, the
   structured result) is asserted sentence by sentence in `repo.bats`; the former `expected/m365-suggestions-section.txt`
   went with the brief Draft.

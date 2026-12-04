@@ -5,7 +5,7 @@ set -euo pipefail
 # $ZYGGY_STUB_STDOUT and $ZYGGY_STUB_STDERR when set, and exits $ZYGGY_STUB_EXIT (default 0). Only the commands the
 # template documents are known (`hub` takes no second word, `context`, `archive`, `setup` and the bus verbs
 # (`submit`, `status`, `report`, `registry`, `discover`, spec 15; `work`, `ask`, `decide`, `decisions`, zyggy spec 18;
-# `settings`, zyggy spec 55; `models`, zyggy spec 50) any, the six `remind` verbs (zyggy spec 46), `--version` as the
+# `settings`, zyggy spec 55; `models`, zyggy spec 50) any, the six `remind` verbs and the three `followup` verbs (zyggy spec 46), `--version` as the
 # `zyggy-help` skill runs it): anything else is exit 4 with one stderr line, as the binary does for an unknown verb.
 log="${ZYGGY_STUB_LOG:-/dev/null}"
 (
@@ -22,7 +22,8 @@ case "${1:-} ${2:-}" in
     "linkedin auth" | "linkedin mcp-server" | "hub " | "context "* | "archive "* | "setup "* | "--version " | \
     "submit "* | "status "* | "report "* | "registry "* | "discover "* | \
     "work "* | "ask "* | "decide "* | "decisions "* | "settings "* | "models "* | \
-    "remind add" | "remind list" | "remind change" | "remind done" | "remind cancel" | "remind repair") ;;
+    "remind add" | "remind list" | "remind change" | "remind done" | "remind cancel" | "remind repair" | \
+    "followup list" | "followup reply" | "followup cancel") ;;
   *)
     printf 'zyggy-stub: unknown command %s %s\n' "${1:-}" "${2:-}" >&2
     exit 4

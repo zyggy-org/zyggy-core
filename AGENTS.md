@@ -53,10 +53,11 @@ What exists today:
 - **Reminders** — when the owner asks to be reminded of something at a date or time, the `reminders` skill keeps it
   on Central with `zyggy remind` and reads the resolved date back with its weekday; a due reminder shows in the
   brief and comes as a notice mail to his own mailbox (ids and times only). Only his own words create, change or
-  cancel one; an unattended run only lists them.
+  cancel one; an unattended run only lists them. Every mail sent with the `m365` send tool is watched for a bounce;
+  after a send the skill offers a reply watch in one line (`zyggy followup reply`), and a bounce, a missing reply or
+  a mail not found in Sent Items comes the same way.
 
-What does not exist yet: Telegram, personal mail, social accounts other than LinkedIn posts, and mail follow-ups
-(a bounce or reply watch on a sent mail). Do not claim,
+What does not exist yet: Telegram, personal mail and social accounts other than LinkedIn posts. Do not claim,
 promise or simulate any of them. When the owner asks for one, say it is not built yet.
 
 The details of every section below are in `.claude/rules/`: `memory.md`, `security.md`, `operations.md`, `supervision.md`,
