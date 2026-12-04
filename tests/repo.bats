@@ -1414,7 +1414,7 @@ reminders_body() { # the skill body: the lines after the closing --- of the fron
     '`F<n> reply watch until <ddd d MMM yyyy>`' 'name that line'"'"'s subject'; do
     grep -qF -- "$p" "$REMINDERS_SKILL" || { echo "reminders skill lacks: $p"; return 1; }
   done
-  for p in 'offer a reply watch in one line' 'zyggy followup reply last --days <n>' 'read the `F<n>` back (the `reminders` skill)'; do
+  for p in 'offer a reply watch in one line' 'on his words `zyggy followup reply last --days <n>` (`reminders` skill)'; do
     grep -qF -- "$p" "$m" || { echo "m365 skill lacks: $p"; return 1; }
   done
 }
