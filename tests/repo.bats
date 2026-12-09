@@ -812,7 +812,7 @@ M365_SKILLS=(morning-brief mail-backfill files-backfill m365)
   done
   grep -qF -- 'zyggy brief request' "$r" || { echo "README.md lacks: zyggy brief request"; return 1; }
   grep -qF -- '`$ARGUMENTS` empty: the owner typed `/morning-brief`' "$REPO_ROOT/.claude/skills/morning-brief/SKILL.md"
-  [ "$(tr -d '\n' < "$REPO_ROOT/.claude/zyggy-min-version")" = 0.32.0 ]
+  [ "$(tr -d '\n' < "$REPO_ROOT/.claude/zyggy-min-version")" = 0.33.1 ]
   for f in "$REPO_ROOT"/.claude/rules/*.md; do
     [ "$(wc -l < "$f")" -le 200 ] || { echo "$f: more than 200 lines"; return 1; }
   done
@@ -1114,7 +1114,7 @@ M365_SKILLS=(morning-brief mail-backfill files-backfill m365)
     grep -qF -- "$p" "$r" || { echo "README.md lacks: $p"; return 1; }
   done
   jq -e '.hooks | has("SessionEnd") | not' "$REPO_ROOT/.claude/settings.json"
-  [ "$(tr -d '\n' < "$REPO_ROOT/.claude/zyggy-min-version")" = 0.32.0 ]
+  [ "$(tr -d '\n' < "$REPO_ROOT/.claude/zyggy-min-version")" = 0.33.1 ]
   install_zyggy_stub
   run zyggy context --flush < /dev/null
   [ "$status" -eq 0 ] || { echo "stub: $output"; return 1; }
@@ -1251,6 +1251,21 @@ zyggy_help_body() { # the skill body: the lines after the closing --- of the fro
   grep -qF -- '`.claude/skills/supervise/` (Central only)' "$REPO_ROOT/README.md"
 }
 
+@test "repo: supervision.md states the review exception to the mandate ceiling with its five bounds and the step count; supervise names them (zyggy spec 64)" {
+  local r="$REPO_ROOT/.claude/rules/supervision.md" k="$REPO_ROOT/.claude/skills/supervise/SKILL.md" p
+  for p in 'The mandate is the ceiling' 'zyggy spec 64' '`--kind review`' 'five bounds' \
+    'exactly `Read, Grep, Glob, Agent, Skill, Write(artifacts/**)`' 'never taken from' 'no shell tool' 'no network tool' \
+    'same job tool guard' 'never commits and never pushes' 'kind `review` only' 'refuse a `review` job' \
+    '`max_jobs_per_step` counts the build, verify, correct and review jobs' 'a brief that pushed work is'; do
+    grep -qF -- "$p" "$r" || { echo "supervision.md: missing: $p"; return 1; }
+  done
+  [ "$(grep -cE '^  - ' "$r")" -eq 5 ] || { echo "supervision.md: the review exception needs exactly five bounds"; return 1; }
+  for p in '`review`' '`Read, Grep, Glob, Agent, Skill, Write(artifacts/**)`' 'never commits or pushes' \
+    '`max_jobs_per_step` counts the build,'; do
+    grep -qF -- "$p" "$k" || { echo "supervise: missing: $p"; return 1; }
+  done
+}
+
 # --- Central self-maintenance (zyggy spec 55, slice 8) ------------------------------------------------------------
 
 SETTINGS_TOOLS='Bash(zyggy settings show) Bash(zyggy settings show *) Bash(zyggy settings set *) Bash(zyggy settings add *) Bash(zyggy settings remove *)'
@@ -1292,7 +1307,7 @@ SETTINGS_TOOLS='Bash(zyggy settings show) Bash(zyggy settings show *) Bash(zyggy
   local s="$REPO_ROOT/.claude/settings.json"
   jq -e '[.permissions[][] | select(test("zyggy settings"))] == []' "$s"
   jq -e '.permissions.deny | index("Read(~/.config/zyggy/**)") != null and index("Edit(~/.config/zyggy/**)") != null' "$s"
-  [ "$(tr -d '\n' < "$REPO_ROOT/.claude/zyggy-min-version")" = 0.32.0 ]
+  [ "$(tr -d '\n' < "$REPO_ROOT/.claude/zyggy-min-version")" = 0.33.1 ]
 }
 
 @test "repo: discover (both copies), delegate, remember, operations.md, AGENTS.md and README.md carry spec 55's sentences (AC-18)" {
@@ -1464,10 +1479,10 @@ reminders_body() { # the skill body: the lines after the closing --- of the fron
   ! grep -qF -- 'mail follow-ups (bounce and reply watch)' "$REPO_ROOT/.claude/rules/operations.md" || { echo "operations.md still names them as later"; return 1; }
   grep -qF -- '| `reminders` | `.claude/skills/reminders/` (Central only) |' "$r" || { echo "README.md lacks the reminders row"; return 1; }
   for p in '### Reminders and follow-ups (deliverable 46)' 'zyggy remind add --due' \
-    'zyggy followup reply <F-id\|last> --days <n>' '`0.32.0`: the `reminders` skill'; do
+    'zyggy followup reply <F-id\|last> --days <n>' 'since `0.32.0` the `reminders` skill'; do
     grep -qF -- "$p" "$r" || { echo "README.md lacks: $p"; return 1; }
   done
-  [ "$(tr -d '\n' < "$REPO_ROOT/.claude/zyggy-min-version")" = 0.32.0 ]
+  [ "$(tr -d '\n' < "$REPO_ROOT/.claude/zyggy-min-version")" = 0.33.1 ]
   for f in "$REPO_ROOT/AGENTS.md" "$REPO_ROOT"/.claude/rules/*.md; do
     [ "$(wc -l < "$f")" -le 200 ] || { echo "$f: more than 200 lines"; return 1; }
   done
