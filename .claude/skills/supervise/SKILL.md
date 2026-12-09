@@ -48,9 +48,14 @@ zyggy submit --to <machine> --mandate <id> --kind <kind> --step "<label>" [--ref
 ```
 
 Kinds: `brief` (returns the spec at the approved commit), `build`, `verify`, `correct` (`--ref` is the verify
-report the job must read), and `merge`, `release`, `deploy` only with their grant. The body is a template: you
-give no job text, no project and no tools. Exit `3` names the limit that refused it (`paused`, `expired`,
-`max_jobs`, `max_jobs_per_step`, `usage_limit`, `capability`, …): tell the owner, never work around it.
+report the job must read), `review` (runs the project's review agents on the mandate's branch; no grant needed),
+and `merge`, `release`, `deploy` only with their grant. The body is a template: you give no job text, no project
+and no tools. Every kind carries the mandate's tools, except `review`: it always carries exactly
+`Read, Grep, Glob, Agent, Skill, Write(artifacts/**)` and never commits or pushes (`supervision.md`). Exit `3`
+names the limit that refused it (`paused`, `expired`, `max_jobs`, `max_jobs_per_step`, `allowed_tools`,
+`usage_limit`, `capability`, …): tell the owner, never work around it. `max_jobs_per_step` counts the build,
+verify, correct and review jobs of a step together; a brief that pushed nothing and a run that failed before the
+model are not counted.
 
 - Never accept a step on the builder's word. A step counts when a `verify` job ran the project's own check and
   you wrote an `accept` decision with `--basis verified` that names that verify report as evidence.
